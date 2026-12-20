@@ -1,0 +1,60 @@
+# 私有扩展配置（初版待确认）
+# 生效机制（upstream/main Scripts/Settings.sh 原生支持）：
+#   Config/<平台>.txt (+ Config/GENERAL.txt) -> .config
+#   -> Settings.sh 追加 luci / zh_Hans / 主题相关
+#   -> 追加本文件 Config/PRIVATE.txt（同名符号后写覆盖先写，可用于覆盖 GENERAL.txt 的 =y）
+#   -> 追加手动输入 WRT_PACKAGE（可再覆盖本文件）
+#   -> make defconfig
+# 注意：WRT-CORE 中仅当 WRT_CONFIG 名称含 "test" 时跳过 GENERAL.txt；Settings.sh 与 PRIVATE.txt 始终加载。
+# 目标：个人定制只放在本文件，保持 Config/GENERAL.txt 与 upstream/main 一致，减少后续 merge 冲突。
+
+# 代理插件（明确二选一，避免双代理冲突；GENERAL.txt 默认 homeproxy=y，此处覆盖为 n）
+CONFIG_PACKAGE_luci-app-nikki=y
+CONFIG_PACKAGE_luci-app-homeproxy=n
+
+# Docker：不启用
+# 已核实 upstream/main 的 Config/GENERAL.txt 不含 luci-app-dockerman / docker，无需显式 =n。
+# 若未来 upstream 默认带上，再在此补 CONFIG_PACKAGE_luci-app-dockerman=n。
+
+# 实机必备 / 明确保留
+CONFIG_PACKAGE_luci-app-ddns-go=y
+CONFIG_PACKAGE_bash=y
+# Tailscale 面板：upstream 已移除 asvow/luci-app-tailscale（Packages.sh 中已删，原仓库已 archived），
+# 现由官方 luci feed 提供 luci-app-tailscale-community（依赖 +tailscale +ip-full）。初版先用 community 版，待确认。
+# CONFIG_PACKAGE_luci-app-tailscale=y
+CONFIG_PACKAGE_luci-app-tailscale-community=y
+CONFIG_PACKAGE_luci-app-ttyd=y
+CONFIG_PACKAGE_zsh=y
+CONFIG_PACKAGE_git=y
+CONFIG_PACKAGE_git-http=y
+CONFIG_PACKAGE_luci-app-nlbwmon=y
+CONFIG_PACKAGE_kmod-nft-tproxy=y
+CONFIG_PACKAGE_kmod-tun=y
+CONFIG_PACKAGE_ip-full=y
+
+# 全锥形 NAT：
+# upstream owrt 已改用 fullconenat-sonic（GENERAL.txt 默认 =y），其 CONFLICTS 明确包含 kmod-nft-fullcone，
+# 且旧 kmod-nft-fullcone 在新树已不再提供。故此处不启用 kmod-nft-fullcone，沿用上游 fullconenat-sonic。
+# CONFIG_PACKAGE_kmod-nft-fullcone=y
+
+# ===== 以下为待拍板项，初版暂不启用 =====
+# 插件类：
+# CONFIG_PACKAGE_luci-app-partexp=y        # upstream 已移除（feeds/Packages.sh 均无）
+# CONFIG_PACKAGE_luci-app-nfs=y
+# CONFIG_PACKAGE_luci-app-samba4=y
+# CONFIG_PACKAGE_luci-app-aria2=y
+# CONFIG_PACKAGE_luci-app-gecoosac=y
+# CONFIG_PACKAGE_luci-app-netspeedtest=y
+# CONFIG_PACKAGE_luci-app-wolplus=y        # upstream Packages.sh viking 列表中已无对应目录
+# 工具类：
+# CONFIG_PACKAGE_tmux=y
+# CONFIG_PACKAGE_yq=y
+# CONFIG_PACKAGE_mtr-nojson=y
+# CONFIG_PACKAGE_rsync=y
+# CONFIG_PACKAGE_lsof=y
+# CONFIG_PACKAGE_coreutils-od=y
+# CONFIG_PACKAGE_coreutils-comm=y
+# CONFIG_PACKAGE_coreutils-tr=y
+
+# NSS：owrt 新树已默认内置新版 NSS 12.5（kmod-nss-wifi-drv + ATH11K_NSS_WIFI default y + nss-firmware 12.5，
+# 未在 .config 中显式列出），旧 qca-nss-drv/ecm 与 sqm-scripts-nss 已淘汰不存在，无需添加任何 NSS 符号。
