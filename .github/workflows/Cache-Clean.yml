@@ -23,4 +23,9 @@ jobs:
         uses: actions/checkout@main
 
       - name: Cache Clean
-        run: gh cache delete --all
+        run: |
+          if [ "$(gh cache list --json id --jq 'length')" -gt 0 ]; then
+            gh cache delete --all
+          else
+            echo "No caches to delete"
+          fi
