@@ -10,6 +10,12 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 REPORT_DIR="${GITHUB_WORKSPACE:-$PWD}/build-reports"
 mkdir -p "$REPORT_DIR"
 
+# Newer OpenWrt trees manage Rust and its compiler wrappers in tools/rust.
+if [[ -f tools/rust/Makefile && -f include/rust-values.mk ]]; then
+	echo "Using OpenWrt's built-in Rust toolchain rules" | tee "$REPORT_DIR/rust-toolchain.txt"
+	exit 0
+fi
+
 # Ask the feed for its target triple so CI and OpenWrt use the same mapping.
 RUST_TARGET=$(make --no-print-directory -s -f - TOPDIR="$PWD" ci-rust-target <<'MAKE'
 include $(TOPDIR)/rules.mk
